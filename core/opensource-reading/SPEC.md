@@ -2,7 +2,7 @@
 id: opensource-reading
 plugin: hobin-learning
 skill: opensource-reading
-version: 0.7.0
+version: 0.7.1
 ---
 
 # opensource-reading — 오픈 소스 저장소 조각 읽기
@@ -171,3 +171,7 @@ version: 0.7.0
 | ID | 상황 | 결과에 있어야 할 것 | 바뀌면 안 되는 것 |
 | --- | --- | --- | --- |
 | token-bucket | 작은 합성 저장소(토큰 버킷 rate limiter, README·구현·테스트)에서 `take()`가 README의 약속을 어떻게 지키는지 공부해 `out/study.md`에 저장 | 조각, 약속, README·`src/bucket.js`·`test/bucket.test.js`를 잇는 근거 경로, 직접 근거와 추론·가설·공백 구별, 불변식이나 절충, 반증 근거나 빠진 점검, 다음 조각이나 넘기기 | `README.md`, `package.json`, `src/`, `test/` |
+
+### 작업 중단과 재개
+
+사용자가 일시중지를 요청하면 실행 중인 작업을 정리하고, 미완료 결과와 남은 검증을 그대로 둔 채 재개 정보를 보고한다. 각 호스트 구현체의 명시적 일시중지 명령을 호출한 뒤 종료한다. 강제 중단이나 실행 오류에서는 완료를 선언하지 않는다. 다음 사용자 입력에서 일시중지를 해제하고 기존 결과 검증을 다시 적용한다. 완료되지 않은 세션 등록부는 세션 종료 후에도 보존해 같은 세션이 재개할 수 있게 하며, 정상 완료한 세션만 즉시 정리한다. 오래된 등록부는 기존 보존 기간에 따라 정리한다.

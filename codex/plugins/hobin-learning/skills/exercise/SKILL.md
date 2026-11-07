@@ -137,3 +137,7 @@ Each is an independent candidate, not a requirement.
 - `references/exercise-patterns.md` — when a substantial drill
   set or tutor script needs detailed prediction, worked, faded, contrast, repair, transfer,
   retrieval, rubric, or misconception-aware answer-key templates.
+
+## Pause and resume
+
+When the user asks you to pause, stop active work, preserve incomplete results and report the remaining checks. Before ending the turn, run `node "$PLUGIN_ROOT/skills/exercise/scripts/pause-session.mjs" codex` from the session's start directory. If that command fails, report that the pause was not recorded. On the user's next prompt, the hooks clear the pause and check the existing results again.

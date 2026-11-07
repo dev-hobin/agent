@@ -182,6 +182,17 @@ The core spec format, scenario checks, `IMPLEMENTS.json`, and the guarantee leve
 `.agents/skills/implementing-core/references/`. Host documentation is the contract for
 each implementation; the recipes there pin the version and date reviewed:
 
+The session pause marker (`.agent-session-control/sessions/<session-id>.pause`) is also a
+repository convention, not an Agent Skills or Agent Plugins format. It holds only a
+timestamp; the host supplies the session ID. All installed result hooks read it without
+removing it during `Stop`, because Claude Code can run matching hooks concurrently. The
+next prompt clears it. Unfinished registries survive `SessionEnd` for a same-session
+resume; completed ones are removed. This protocol was reviewed against the
+[Claude Code hooks reference](https://code.claude.com/docs/en/hooks) and
+[Codex hooks reference](https://learn.chatgpt.com/docs/hooks) on 2026-11-08, exercised
+structurally with Claude Code 2.1.316 and codex-cli 0.167.0, and checked by
+`tests/interruption-hooks.test.mjs`. It makes no cross-host or new-session portability claim.
+
 - [Claude plugin manifest](https://code.claude.com/docs/en/plugins-reference),
   [marketplace](https://code.claude.com/docs/en/plugins/marketplace-reference),
   [plugin evals](https://code.claude.com/docs/en/plugin-evals).

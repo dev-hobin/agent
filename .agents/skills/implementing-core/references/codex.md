@@ -56,7 +56,7 @@ and must act only on the skill's own results. Every guarantee the spec backs wit
 **enforced once the user trusts the plugin hooks**:
 
 - For a result file, register `node "$PLUGIN_ROOT/scripts/<name>-hook.mjs" codex` on
-  `SessionStart`, `UserPromptSubmit`, `PostToolUse`, `Stop` and `SessionEnd`, without a
+  `SessionStart`, `UserPromptSubmit`, `PostToolUse`, `Stop`, `Interrupt` and `SessionEnd`, without a
   matcher: file edits arrive as `apply_patch`, and a missing matcher keeps the hooks working if
   a tool is renamed; the script decides by the input's shape. The shared
   `scripts/hook-input.mjs` keeps the session registry
@@ -68,9 +68,14 @@ and must act only on the skill's own results. Every guarantee the spec backs wit
   wrote (Add File, Update File, Move to). Nothing is inferred from shell text, command output,
   file times or transcripts. The scripts are the Claude plugin's, unchanged.
 - `Stop` for "finish only when the check passes": check exactly the registry's files, exit 2
-  while one fails or is missing, and let Codex stop after three blocks in a row. hobin-feature's
-  record gate uses the same registry with its own hook. A checker that throws exits 1, never 2.
-  SessionEnd deletes the registry and state; Stop prunes week-old ones.
+  while one fails or is missing. A user-requested pause is an explicit session marker, read by
+  every Stop hook without consuming it; return `continue: false` to honor it. `Interrupt`
+  records an active-turn interruption and cannot prevent it. Use `stop_hook_active` to count
+  at most three consecutive blocks within one turn and surface incomplete status at the cap.
+  A checker that throws exits 1, never 2. SessionEnd removes completed sessions only;
+  unfinished registries remain for resume and the week-old prune handles stale ones.
+  These host behaviors were checked against the [hooks reference](https://learn.chatgpt.com/docs/hooks)
+  on 2026-11-08 and structurally against codex-cli 0.167.0.
 - Hook input, observed in Codex 0.166 (2026-11-05): the model runs shell commands through
   the code-mode `exec` tool (`tools.exec_command({cmd})`), but hooks receive them as
   `tool_name: "Bash"` with `tool_input.command`. `apply_patch` arrives as `apply_patch` with

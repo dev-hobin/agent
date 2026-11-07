@@ -91,8 +91,9 @@ const PATCHED = /^\*\*\* (?:Add File|Update File|Move to): (.+)$/gm;
 // - The files an edit tool wrote come from its structured input only: Claude Write, Edit and
 //   MultiEdit tool_input.file_path; Codex apply_patch `*** Add File:`, `*** Update File:` and
 //   `*** Move to:` (editedFiles), resolved against the event's cwd.
-// - Lifecycle: SessionStart begin(); UserPromptSubmit ensure(); SessionEnd end() removes the
-//   registry and clears the session's state; Stop prune() removes week-old state and registries.
+// - Lifecycle: SessionStart begin(); UserPromptSubmit resumes and ensures the registry; a successful
+//   Stop marks completion. SessionEnd removes completed sessions and preserves incomplete ones.
+//   Stop prunes week-old state and registries.
 // - The session's state is files <kind>-<session id> in the host's plugin data directory
 //   (CLAUDE_PLUGIN_DATA on Claude Code; PLUGIN_DATA or CLAUDE_PLUGIN_DATA on Codex), or the OS temp
 //   directory when the host gives none, under <name without its dot>-sessions: the start directory,
@@ -104,6 +105,7 @@ export function hookSession(input, { name, host, env = process.env }) {
 	const cwd = resolve(typeof input?.cwd === "string" && input.cwd ? input.cwd : process.cwd());
 	const stateDir = join(env.CLAUDE_PLUGIN_DATA || env.PLUGIN_DATA || tmpdir(), `${name.replace(/^\./, "")}-sessions`);
 	const fileOf = (kind) => join(stateDir, `${kind}-${safe(id)}`);
+	const pauseFile = (startDir) => join(startDir, ".agent-session-control", "sessions", `${safe(id)}.pause`);
 	const read = (kind) => { try { return readFileSync(fileOf(kind), "utf8").trim() || undefined; } catch { return undefined; } };
 	const at = (startDir) => ({ name, sessionId: id, startDir });
 	let start;
@@ -125,9 +127,9 @@ export function hookSession(input, { name, host, env = process.env }) {
 		},
 		// SessionStart: the event's cwd is the start directory; the registry is created there.
 		begin() {
-			start = cwd;
-			writeFileSync(session.statePath("start"), cwd);
-			return ensureRegistry(at(cwd));
+			start = input.source !== "startup" && read("start") || cwd;
+			writeFileSync(session.statePath("start"), start);
+			return ensureRegistry(at(start));
 		},
 		ensure: () => ensureRegistry(at(session.start())),
 		registered: () => (id ? registered(registryPath(at(session.start()))) : []),
@@ -150,12 +152,26 @@ export function hookSession(input, { name, host, env = process.env }) {
 		blocks: () => Number(read("stop")) || 0,
 		block: () => writeFileSync(session.statePath("stop"), String(session.blocks() + 1)),
 		unblock: () => rmSync(fileOf("stop"), { force: true }),
-		// SessionEnd: removes the registry in the remembered start directory (never a fallback) and the
-		// state files start, stop and `kinds`.
+		paused: () => id && existsSync(pauseFile(session.start())),
+		pause() {
+			if (!id) return;
+			const file = pauseFile(session.start());
+			mkdirSync(dirname(file), { recursive: true });
+			const ignore = join(session.start(), ".agent-session-control", ".gitignore");
+			if (!existsSync(ignore)) writeFileSync(ignore, "*\n");
+			writeFileSync(file, new Date().toISOString());
+		},
+		resume() {
+			if (id) rmSync(pauseFile(session.start()), { force: true });
+			rmSync(fileOf("complete"), { force: true });
+		},
+		complete: () => writeFileSync(session.statePath("complete"), new Date().toISOString()),
+		// SessionEnd: completed sessions are removed; incomplete sessions remain resumable.
 		end(...kinds) {
+			if (!read("complete") || session.paused()) return;
 			const known = id ? read("start") : undefined;
 			if (known) removeRegistry(at(known));
-			for (const kind of ["start", "stop", ...kinds]) rmSync(fileOf(kind), { force: true });
+			for (const kind of ["start", "stop", "complete", ...kinds]) rmSync(fileOf(kind), { force: true });
 		},
 		// State files of any session not written for a week.
 		pruneState(now = Date.now()) {

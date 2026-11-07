@@ -127,3 +127,7 @@ Not verified:     <what could not be observed>
   queues, retries, external calls), `structure.md` (boundaries and abstractions),
   `data-loss.md` (transformations and stored data), `evidence.md` (what the checks
   really prove).
+
+## Pause and resume
+
+When the user asks you to pause, stop active work, preserve incomplete results and report the remaining checks. Before ending the turn, run `node "$CLAUDE_PLUGIN_ROOT/skills/developing-features/scripts/pause-session.mjs" claude` from the session's start directory. If that command fails, report that the pause was not recorded. On the user's next prompt, the hooks clear the pause and check the existing results again.

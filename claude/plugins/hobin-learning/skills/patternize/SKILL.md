@@ -130,3 +130,7 @@ Each is an independent candidate, not a requirement.
 - `${CLAUDE_PLUGIN_ROOT}/knowledge/patternize/pattern-visualization.md` — when the pattern
   contains several semantic roles, branches, iterative feedback, state transitions, or a
   comparison matrix that is materially harder to execute from prose alone.
+
+## Pause and resume
+
+When the user asks you to pause, stop active work, preserve incomplete results and report the remaining checks. Before ending the turn, run `node "$CLAUDE_PLUGIN_ROOT/scripts/pause-session.mjs" claude` from the session's start directory. If that command fails, report that the pause was not recorded. On the user's next prompt, the hooks clear the pause and check the existing results again.

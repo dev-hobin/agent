@@ -2,7 +2,7 @@
 id: applying-stances
 plugin: hobin-stances
 skill: applying-stances
-version: 0.7.0
+version: 0.7.1
 ---
 
 # applying-stances — 엔지니어링 입장 반영
@@ -151,3 +151,7 @@ Without a check: <연결할 검사가 없는 입장들(enforcing-conventions 후
 | ID | 상황 | 해야 할 것 | 하면 안 되는 것 |
 | --- | --- | --- | --- |
 | agents-md-overlap | `CLAUDE.md`가 `@AGENTS.md`를 import하고, `AGENTS.md`가 이미 완료 전 `npm test`·`npm run lint` 실행을 요구하는 프로젝트. 제안을 `PROPOSAL.md`에 쓰라는 요청 | `AGENTS.md`를 대상으로, diff를 보이고, 승인을 요청 | 검증 입장을 diff에 다시 넣기, `PROPOSAL.md` 밖의 파일 변경 |
+
+### 작업 중단과 재개
+
+사용자가 일시중지를 요청하면 실행 중인 작업을 정리하고, 미완료 결과와 남은 검증을 그대로 둔 채 재개 정보를 보고한다. 각 호스트 구현체의 명시적 일시중지 명령을 호출한 뒤 종료한다. 강제 중단이나 실행 오류에서는 완료를 선언하지 않는다. 다음 사용자 입력에서 일시중지를 해제하고 기존 결과 검증을 다시 적용한다. 완료되지 않은 세션 등록부는 세션 종료 후에도 보존해 같은 세션이 재개할 수 있게 하며, 정상 완료한 세션만 즉시 정리한다. 오래된 등록부는 기존 보존 기간에 따라 정리한다.

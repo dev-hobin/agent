@@ -16,17 +16,16 @@
 //   or transcripts.
 // - Obligation (the session started the skill): Claude's Skill tool with skill `developing-features`
 //   (optionally `<plugin>:`), a prompt that starts with `/developing-features` or
-//   `/hobin-feature:developing-features`, a Codex prompt that mentions `$developing-features`, or a
-//   Codex shell command that reads this plugin's skills/developing-features/SKILL.md.
-// - SessionEnd deletes the session's registry and its plugin data state (the obligation included)
-//   and prunes week-old state. Stop prunes week-old state and registries.
+//   `/hobin-feature:developing-features`, or a Codex prompt that mentions `$developing-features`.
+//   Reading SKILL.md alone does not create an obligation.
+// - SessionEnd removes completed sessions and preserves incomplete sessions for resume.
 //
 // Stop: while a registered record fails, exit 2 sends the problems back. With an obligation and an
 // empty registry, exit 2 names the exact commands that make one. After three blocks in a row the
 // model may stop, so a check that cannot pass never traps the session (G5: the report must then say
 // so). A checker that throws is the hook's own failure: exit 1, shown to the user, never sent to the
 // model. Any other unexpected error exits 0: the hook never fails the user's work because of itself.
-import { readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -35,21 +34,12 @@ import { hookSession } from "../skills/developing-features/scripts/session-regis
 
 const pluginRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const scripts = join(pluginRoot, "skills/developing-features/scripts");
-const SKILL = join(pluginRoot, "skills/developing-features/SKILL.md");
 const SCENARIOS = `node "${join(scripts, "scenarios.mjs")}"`;
 const GATE = `node "${join(scripts, "compile-control-model.mjs")}" --gate`;
 const MAX_BLOCKS = 3;
 const host = process.argv[2] === "codex" ? "codex" : "claude";
 
-const real = (path) => { try { return realpathSync(path); } catch { return path; } };
 const isFile = (path) => { try { return statSync(path).isFile(); } catch { return false; } };
-
-// The text of a Codex tool's tool_input.command (apply_patch carries the patch there).
-function commandText(input) {
-	const command = input?.tool_input?.command;
-	return Array.isArray(command) ? command.join(" ") : typeof command === "string" ? command : "";
-}
-const isPatch = (input, text) => input?.tool_name === "apply_patch" || text.trimStart().startsWith("*** Begin Patch");
 
 // The obligation (developing-features started), kept in the session's state.
 const readObligation = (session) => { try { return JSON.parse(readFileSync(session.statePath("obligation"), "utf8")); } catch { return null; } };
@@ -69,8 +59,6 @@ function obligationSource(input) {
 		return undefined;
 	}
 	if (input?.tool_name === "Skill" && SKILL_NAME.test(String(input?.tool_input?.skill ?? ""))) return "Skill tool";
-	const text = commandText(input);
-	if (text && !isPatch(input, text) && [SKILL, real(SKILL)].some((path) => text.includes(path))) return "SKILL.md read";
 	return undefined;
 }
 
@@ -110,11 +98,16 @@ const noRecord = (obligation, start) =>
 	+ `- this work needs no record: ${SCENARIOS} decline <absolute path>/acceptance-scenarios-<name>.json --reason "<why>" (and give the reason in the report)`;
 
 async function stop(input, session) {
+	if (session.paused()) {
+		console.log(JSON.stringify({ continue: false, stopReason: "User requested a pause; incomplete records remain for resumption." }));
+		return 0;
+	}
+	if (input.stop_hook_active !== true) session.unblock();
 	session.prune();
 	const start = session.start();
 	const records = session.registered();
 	const obligation = readObligation(session);
-	if (!records.length && !obligation) return 0;
+	if (!records.length && !obligation) { session.complete(); return 0; }
 
 	const { problems, errors, running, declined } = await checkRecords(records);
 	if (!records.length) problems.push(noRecord(obligation, start));
@@ -125,11 +118,15 @@ async function stop(input, session) {
 	if (!problems.length) {
 		session.unblock();
 		for (const line of declined) console.error(`hobin-feature: this session declined an acceptance-scenario record (${line})`);
-		if (!errors.length) return 0;
+		if (!errors.length) { session.complete(); return 0; }
 		console.error(`hobin-feature Stop hook internal error (not a problem in the record; the model was not sent back):\n${errors.join("\n")}`);
 		return 1;
 	}
-	if (session.blocks() >= MAX_BLOCKS) { session.unblock(); return 0; }
+	if (session.blocks() >= MAX_BLOCKS) {
+		session.unblock();
+		console.log(JSON.stringify({ systemMessage: "hobin-feature: stopping after repeated validation feedback; registered records are still incomplete." }));
+		return 0;
+	}
 	session.block();
 	const internal = errors.length ? `\nThe hook could not check these (its own error, not yours):\n${errors.join("\n")}` : "";
 	const fix = records.length
@@ -140,6 +137,10 @@ async function stop(input, session) {
 }
 
 function event(input, session) {
+	if (input.hook_event_name === "Interrupt" || input.hook_event_name === "StopFailure") {
+		session.pause();
+		return 0;
+	}
 	if (input.hook_event_name === "SessionEnd") {
 		session.end("obligation");
 		session.pruneState();
@@ -150,7 +151,7 @@ function event(input, session) {
 		return 0;
 	}
 	session.start();
-	if (input.hook_event_name === "UserPromptSubmit") session.ensure();
+	if (input.hook_event_name === "UserPromptSubmit") { session.resume(); session.ensure(); }
 	const source = obligationSource(input);
 	if (source && !readObligation(session)) startObligation(session, source);
 	if (input.hook_event_name !== "PostToolUse") return 0;

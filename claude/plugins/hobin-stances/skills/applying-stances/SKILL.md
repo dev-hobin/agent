@@ -71,3 +71,7 @@ it again, and follow the message if it says more.
 - `${CLAUDE_SKILL_DIR}/assets/stances.md` — the block to install (at most 15 lines); read in steps 2 and 4.
 - `${CLAUDE_SKILL_DIR}/assets/learning-stance.md` — one optional line; read only when the project declares a learning goal.
 - `${CLAUDE_SKILL_DIR}/assets/enforcement-map.md` — where each stance can be checked; read in step 3.
+
+## Pause and resume
+
+When the user asks you to pause, stop active work, preserve incomplete results and report the remaining checks. Before ending the turn, run `node "$CLAUDE_PLUGIN_ROOT/skills/applying-stances/scripts/pause-session.mjs" claude` from the session's start directory. If that command fails, report that the pause was not recorded. On the user's next prompt, the hooks clear the pause and check the existing results again.

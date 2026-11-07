@@ -43,8 +43,12 @@ export async function runHook(name, check) {
 		const { hookSession } = await registryModule();
 		const session = hookSession(input, { name: `.hobin-${name}`, host });
 		const edited = event === "PostToolUse" ? session.editedFiles() : [];
-		if (!["SessionStart", "UserPromptSubmit", "Stop", "SessionEnd"].includes(event) && !edited.length) process.exit(0);
+		if (!["SessionStart", "UserPromptSubmit", "Stop", "SessionEnd", "Interrupt", "StopFailure"].includes(event) && !edited.length) process.exit(0);
 		if (!session.id && event !== "PostToolUse") process.exit(0);
+		if (event === "Interrupt" || event === "StopFailure") {
+			session.pause();
+			process.exit(0);
+		}
 
 		if (event === "SessionEnd") {
 			session.end();
@@ -57,9 +61,15 @@ export async function runHook(name, check) {
 		// Results are checked from the start directory (a review cites files from the project root).
 		process.chdir(session.start());
 		if (event === "UserPromptSubmit") {
+			session.resume();
 			session.ensure();
 			process.exit(0);
 		}
+		if (event === "Stop" && session.paused()) {
+			console.log(JSON.stringify({ continue: false, stopReason: "User requested a pause; incomplete results remain for resumption." }));
+			process.exit(0);
+		}
+		if (event === "Stop" && input.stop_hook_active !== true) session.unblock();
 
 		const listed = session.registered();
 		if (event === "Stop") session.prune();
@@ -83,12 +93,19 @@ export async function runHook(name, check) {
 
 		if (!problems.length) {
 			if (event === "Stop") session.unblock();
-			if (!errors.length) process.exit(0);
+			if (!errors.length) {
+				if (event === "Stop") session.complete();
+				process.exit(0);
+			}
 			console.error(`hobin-${name} hook internal error (not a problem in the result; the model was not sent back):\n${errors.join("\n")}`);
 			process.exit(1);
 		}
 		if (event === "Stop") {
-			if (session.blocks() >= MAX_BLOCKS) { session.unblock(); process.exit(0); }
+			if (session.blocks() >= MAX_BLOCKS) {
+				session.unblock();
+				console.log(JSON.stringify({ systemMessage: `hobin-${name}: stopping after repeated validation feedback; registered results are still incomplete.` }));
+				process.exit(0);
+			}
 			session.block();
 		}
 		const internal = errors.length ? `\nThe hook could not check these (its own error, not yours):\n${errors.join("\n")}` : "";

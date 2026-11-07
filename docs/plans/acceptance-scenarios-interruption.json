@@ -1,0 +1,92 @@
+{
+  "feature": "agent interruption and resume hooks",
+  "request": "사용자의 중지 요청과 갑작스러운 중단을 처리하고, 재개 시 미완료 검증을 유지한다",
+  "scenarios": [
+    {
+      "id": "P1",
+      "given": "A Codex session reads developing-features for planning only",
+      "when": "the turn stops without implementation",
+      "then": "reading SKILL.md alone creates no acceptance-record obligation",
+      "check": "node --test --test-name-pattern 'P1' tests/interruption-hooks.test.mjs",
+      "status": "pass",
+      "covers": []
+    },
+    {
+      "id": "P2",
+      "given": "Four plugins have failing records in one session",
+      "when": "the agent explicitly pauses",
+      "then": "all Stop hooks allow that turn to end and leave records incomplete",
+      "check": "node --test --test-name-pattern 'P2' tests/interruption-hooks.test.mjs",
+      "status": "pass",
+      "covers": []
+    },
+    {
+      "id": "P3",
+      "given": "A paused session with incomplete records",
+      "when": "the user submits a resume prompt",
+      "then": "the pause is cleared and Stop checks the incomplete records again",
+      "check": "node --test --test-name-pattern 'P3' tests/interruption-hooks.test.mjs",
+      "status": "pass",
+      "covers": []
+    },
+    {
+      "id": "P4",
+      "given": "An interrupted or paused session ends without completion",
+      "when": "the same session resumes",
+      "then": "registered records and the original start directory survive and remain gated",
+      "check": "node --test --test-name-pattern 'P4' tests/interruption-hooks.test.mjs",
+      "status": "pass",
+      "covers": []
+    },
+    {
+      "id": "P5",
+      "given": "A session completes normally",
+      "when": "SessionEnd runs",
+      "then": "its registry and temporary state are removed",
+      "check": "node --test --test-name-pattern 'P5' tests/interruption-hooks.test.mjs",
+      "status": "pass",
+      "covers": []
+    },
+    {
+      "id": "P6",
+      "given": "An active Codex turn is interrupted",
+      "when": "the Interrupt hook runs",
+      "then": "it records interruption without blocking or restarting the turn",
+      "check": "node --test --test-name-pattern 'P6' tests/interruption-hooks.test.mjs",
+      "status": "pass",
+      "covers": []
+    },
+    {
+      "id": "P7",
+      "given": "A validation hook has blocked twice in an earlier turn",
+      "when": "a new user turn attempts to finish with the same incomplete record",
+      "then": "the new turn gets its own three-feedback limit and the cap reports that work is incomplete",
+      "check": "node --test --test-name-pattern 'P7' tests/interruption-hooks.test.mjs",
+      "status": "pass",
+      "covers": []
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "How is an intentional pause distinguished from ordinary completion?",
+      "owner": "team",
+      "decision": "An explicit pause command marks the session; Stop hooks do not parse natural-language text.",
+      "reason": "Hook input has no reliable user-intent field.",
+      "revert": "Replace the command when hosts provide a reliable intent signal."
+    },
+    {
+      "id": "D2",
+      "question": "What happens to incomplete records after SessionEnd?",
+      "owner": "team",
+      "decision": "Keep the registry until the same session resumes or stale-state retention expires.",
+      "reason": "SessionEnd can follow interruption without completion.",
+      "revert": "Restore cleanup after an equivalent durable handoff store exists."
+    }
+  ],
+  "verification": {
+    "existing_tests": "node --test tests/feature-stop-hook.test.mjs tests/result-hooks-registry.test.mjs tests/hook-session.test.mjs tests/hooks.test.mjs",
+    "rounds": [],
+    "existing_tests_status": "pass"
+  }
+}

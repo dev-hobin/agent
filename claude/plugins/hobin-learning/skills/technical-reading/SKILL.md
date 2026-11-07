@@ -138,3 +138,7 @@ Each is an independent candidate, not a requirement; read one only when its cond
 - `${CLAUDE_PLUGIN_ROOT}/knowledge/technical-reading/insight-synthesis.md` — when the user asks
   what was learned or what matters across several chunks, examples, questions, or visual
   explanations from one source.
+
+## Pause and resume
+
+When the user asks you to pause, stop active work, preserve incomplete results and report the remaining checks. Before ending the turn, run `node "$CLAUDE_PLUGIN_ROOT/scripts/pause-session.mjs" claude` from the session's start directory. If that command fails, report that the pause was not recorded. On the user's next prompt, the hooks clear the pause and check the existing results again.

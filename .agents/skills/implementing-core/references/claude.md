@@ -51,7 +51,7 @@ a script (an output contract or a `script_passes` check) gets one, and the guara
 **enforced**:
 
 - Register the same script on `SessionStart`, `UserPromptSubmit`, `PostToolUse` (matcher
-  `Write|Edit|MultiEdit`), `Stop` and `SessionEnd`, with the host as its first argument
+  `Write|Edit|MultiEdit`), `Stop`, `StopFailure` and `SessionEnd`, with the host as its first argument
   (`node "${CLAUDE_PLUGIN_ROOT}/scripts/<name>-hook.mjs" claude`). The result hooks call
   `runHook` from the shared `scripts/hook-input.mjs` with a `check(file, text, registered)`
   that recognizes the skill's results by content (an output-contract marker, a report whose
@@ -65,14 +65,18 @@ a script (an output contract or a `script_passes` check) gets one, and the guara
   back with exit 2; a check that throws exits 1. The hook scripts are byte-identical to the
   Codex plugin's.
 - `Stop` for "finish only when the check passes": check exactly the registry's files (a
-  missing one is reported); exit 2 sends Claude back to work. Let Claude stop after three
-  blocks in a row (count per `session_id` in the plugin data directory) so a check that cannot
-  pass never traps the session. hobin-feature's record gate uses the same registry with its
-  own hook. SessionEnd deletes the registry and state; Stop prunes week-old ones.
+  missing one is reported); exit 2 sends Claude back to work. A user-requested pause is an
+  explicit session marker, read by every Stop hook without consuming it; return
+  `continue: false` to honor it. `StopFailure` records an API-error interruption without
+  trying to block. Use `stop_hook_active` to count at most three consecutive blocks within
+  one turn and surface incomplete status at the cap. SessionEnd removes completed sessions
+  only; unfinished registries remain for resume and the week-old prune handles stale ones.
+  These host behaviors were checked against the [hooks reference](https://code.claude.com/docs/en/hooks)
+  on 2026-11-08 and structurally against Claude Code 2.1.316.
 - Use `${CLAUDE_PLUGIN_ROOT}` in hook commands; `${CLAUDE_SKILL_DIR}` is not set for hooks.
-- Keep the events the same as the Codex plugin's `hooks/hooks.json`; only the plugin-root
-  variable, the host argument, the SessionEnd timeout and the PostToolUse matcher differ
-  (Claude `Write|Edit|MultiEdit`; Codex none).
+- Keep the shared lifecycle events aligned with Codex, but use Claude's `StopFailure` for
+  API errors and Codex's `Interrupt` for active-turn interruption. The plugin-root variable,
+  host argument, SessionEnd timeout and PostToolUse matcher also differ.
 - `tests/hooks.test.mjs` proves each hook with a passing and a failing result, and fails if a
   skill registers a hook in its frontmatter.
 

@@ -274,7 +274,7 @@ for (const host of HOSTS) test(`R9 ${host}: at most three blocks in a row; a fix
 	const start = project();
 	const s = session(host, REVIEW, start);
 	s.make(start, join(start, "REVIEW.md"));
-	assert.deepEqual([s.stop().status, s.stop().status, s.stop().status, s.stop().status], [2, 2, 2, 0]);
+	assert.deepEqual([s.stop().status, s.stop({ stop_hook_active: true }).status, s.stop({ stop_hook_active: true }).status, s.stop({ stop_hook_active: true }).status], [2, 2, 2, 0]);
 	writeFileSync(join(start, "REVIEW.md"), REVIEW.good);
 	assert.equal(s.stop().status, 0);
 	writeFileSync(join(start, "REVIEW.md"), REVIEW.bad);
@@ -309,7 +309,7 @@ for (const host of HOSTS) test(`R11 ${host}: without a session id a written resu
 	assert.equal(s.stop({ session_id: undefined }).status, 0);
 });
 
-for (const host of HOSTS) test(`R12 ${host}: SessionEnd removes the registry and state; Stop prunes week-old registries and keeps fresh ones`, () => {
+for (const host of HOSTS) test(`R12 ${host}: SessionEnd preserves incomplete results; Stop prunes week-old registries and keeps fresh ones`, () => {
 	for (const kind of PLUGINS) {
 		const start = project();
 		const s = session(host, kind, start);
@@ -318,8 +318,8 @@ for (const host of HOSTS) test(`R12 ${host}: SessionEnd removes the registry and
 		const state = join(DATA, `hobin-${kind.name}-sessions`);
 		assert.ok(readdirSync(state).some((f) => f.endsWith(s.id.replace(/[^\w-]/g, ""))));
 		s.end();
-		assert.equal(existsSync(s.registry), false, kind.plugin);
-		assert.equal(readdirSync(state).some((f) => f.endsWith(s.id.replace(/[^\w-]/g, ""))), false);
+		assert.equal(existsSync(s.registry), true, kind.plugin);
+		assert.equal(readdirSync(state).some((f) => f.endsWith(s.id.replace(/[^\w-]/g, ""))), true);
 
 		const t = session(host, kind, start);
 		const sessions = join(start, `.hobin-${kind.name}/sessions`);
@@ -362,7 +362,7 @@ test("R15 hooks: every result plugin registers SessionStart, UserPromptSubmit, P
 		assert.equal(readFileSync(join(root, "scripts/hook-input.mjs"), "utf8"), shared, `${host} ${kind.plugin}`);
 		assert.equal(readFileSync(join(kind.script(root), "../session-registry.mjs"), "utf8"), registry, `${host} ${kind.plugin}`);
 		const hooks = JSON.parse(readFileSync(join(root, "hooks/hooks.json"), "utf8")).hooks;
-		assert.deepEqual(Object.keys(hooks).sort(), ["PostToolUse", "SessionEnd", "SessionStart", "Stop", "UserPromptSubmit"], `${host} ${kind.plugin}`);
+		assert.deepEqual(Object.keys(hooks).sort(), ["PostToolUse", "SessionEnd", "SessionStart", "Stop", host === "codex" ? "Interrupt" : "StopFailure", "UserPromptSubmit"].sort(), `${host} ${kind.plugin}`);
 		for (const [event, groups] of Object.entries(hooks)) {
 			assert.equal(groups.length, 1);
 			assert.ok(groups[0].hooks[0].command.endsWith(`/scripts/${kind.hook}" ${host}`), `${host} ${kind.plugin} ${event}`);

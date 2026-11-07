@@ -72,3 +72,7 @@ Do not change the reviewed code; write only the report.
 Checked without findings: <perspectives>
 Not checked: <what the review could not observe>
 ```
+
+## Pause and resume
+
+When the user asks you to pause, stop active work, preserve incomplete results and report the remaining checks. Before ending the turn, run `node "$PLUGIN_ROOT/skills/reviewing-code/scripts/pause-session.mjs" codex` from the session's start directory. If that command fails, report that the pause was not recorded. On the user's next prompt, the hooks clear the pause and check the existing results again.

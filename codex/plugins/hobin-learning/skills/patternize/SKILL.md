@@ -128,3 +128,7 @@ Each is an independent candidate, not a requirement.
 - `references/pattern-visualization.md` — when the pattern
   contains several semantic roles, branches, iterative feedback, state transitions, or a
   comparison matrix that is materially harder to execute from prose alone.
+
+## Pause and resume
+
+When the user asks you to pause, stop active work, preserve incomplete results and report the remaining checks. Before ending the turn, run `node "$PLUGIN_ROOT/skills/patternize/scripts/pause-session.mjs" codex` from the session's start directory. If that command fails, report that the pause was not recorded. On the user's next prompt, the hooks clear the pause and check the existing results again.

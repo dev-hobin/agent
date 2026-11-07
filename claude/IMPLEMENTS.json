@@ -1,6 +1,6 @@
 {
   "review": {
-    "spec": "965c76e395e0ae846d8b43e6",
+    "spec": "f80e2d5b5408a840f3062af3",
     "plugin": "plugins/hobin-review",
     "skill": "plugins/hobin-review/skills/reviewing-code/SKILL.md",
     "copies": {
@@ -9,7 +9,8 @@
       "scenarios/{scenario}/change.patch": "plugins/hobin-review/evals/{scenario}/change.patch",
       "../shared/lenses": "plugins/hobin-review/knowledge",
       "scripts/check-report.mjs": "plugins/hobin-review/skills/reviewing-code/scripts/check-report.mjs",
-      "../shared/scripts/session-registry.mjs": "plugins/hobin-review/skills/reviewing-code/scripts/session-registry.mjs"
+      "../shared/scripts/session-registry.mjs": "plugins/hobin-review/skills/reviewing-code/scripts/session-registry.mjs",
+      "../shared/scripts/pause-session.mjs": "plugins/hobin-review/skills/reviewing-code/scripts/pause-session.mjs"
     },
     "evals": "plugins/hobin-review/evals/{scenario}/prompt.md",
     "triggers": "plugins/hobin-review/evals/triggers/review-{trigger}/prompt.md",
@@ -20,14 +21,15 @@
     }
   },
   "applying-stances": {
-    "spec": "cb65f4afd6d890196d8b43e6",
+    "spec": "ba574c946b7ae424f3062af3",
     "plugin": "plugins/hobin-stances",
     "skill": "plugins/hobin-stances/skills/applying-stances/SKILL.md",
     "copies": {
       "assets": "plugins/hobin-stances/skills/applying-stances/assets",
       "scenarios/{scenario}/base": "plugins/hobin-stances/evals/{scenario}/base",
       "scripts/stances.mjs": "plugins/hobin-stances/skills/applying-stances/scripts/stances.mjs",
-      "../shared/scripts/session-registry.mjs": "plugins/hobin-stances/skills/applying-stances/scripts/session-registry.mjs"
+      "../shared/scripts/session-registry.mjs": "plugins/hobin-stances/skills/applying-stances/scripts/session-registry.mjs",
+      "../shared/scripts/pause-session.mjs": "plugins/hobin-stances/skills/applying-stances/scripts/pause-session.mjs"
     },
     "evals": "plugins/hobin-stances/evals/{scenario}/prompt.md",
     "triggers": "plugins/hobin-stances/evals/triggers/applying-stances-{trigger}/prompt.md",
@@ -42,7 +44,7 @@
     }
   },
   "enforcing-conventions": {
-    "spec": "3fdafe47004c7a016d8b43e6",
+    "spec": "3fdafe47004c7a01f3062af3",
     "plugin": "plugins/hobin-stances",
     "skill": "plugins/hobin-stances/skills/enforcing-conventions/SKILL.md",
     "copies": {
@@ -59,7 +61,7 @@
     }
   },
   "technical-reading": {
-    "spec": "97acd5edd609c40f6d8b43e6",
+    "spec": "5e081b0e0d1af503f3062af3",
     "plugin": "plugins/hobin-learning",
     "skill": "plugins/hobin-learning/skills/technical-reading/SKILL.md",
     "copies": {
@@ -67,7 +69,8 @@
       "../shared/scripts/output-contract.mjs": "plugins/hobin-learning/scripts/output-contract.mjs",
       "assets/output-contract.json": "plugins/hobin-learning/skills/technical-reading/assets/output-contract.json",
       "scenarios/{scenario}/base": "plugins/hobin-learning/evals/technical-reading-{scenario}/base",
-      "../shared/scripts/session-registry.mjs": "plugins/hobin-learning/scripts/session-registry.mjs"
+      "../shared/scripts/session-registry.mjs": "plugins/hobin-learning/scripts/session-registry.mjs",
+      "../shared/scripts/pause-session.mjs": "plugins/hobin-learning/scripts/pause-session.mjs"
     },
     "evals": "plugins/hobin-learning/evals/technical-reading-{scenario}/prompt.md",
     "guarantees": {
@@ -81,7 +84,7 @@
     }
   },
   "opensource-reading": {
-    "spec": "c956a7a32732e1916d8b43e6",
+    "spec": "3f486bb32a37dcd2f3062af3",
     "plugin": "plugins/hobin-learning",
     "skill": "plugins/hobin-learning/skills/opensource-reading/SKILL.md",
     "copies": {
@@ -89,7 +92,8 @@
       "../shared/scripts/output-contract.mjs": "plugins/hobin-learning/scripts/output-contract.mjs",
       "assets/output-contract.json": "plugins/hobin-learning/skills/opensource-reading/assets/output-contract.json",
       "scenarios/{scenario}/base": "plugins/hobin-learning/evals/opensource-reading-{scenario}/base",
-      "../shared/scripts/session-registry.mjs": "plugins/hobin-learning/scripts/session-registry.mjs"
+      "../shared/scripts/session-registry.mjs": "plugins/hobin-learning/scripts/session-registry.mjs",
+      "../shared/scripts/pause-session.mjs": "plugins/hobin-learning/scripts/pause-session.mjs"
     },
     "evals": "plugins/hobin-learning/evals/opensource-reading-{scenario}/prompt.md",
     "guarantees": {
@@ -103,7 +107,7 @@
     }
   },
   "conceptualize": {
-    "spec": "e26e0660bc6aac956d8b43e6",
+    "spec": "415751e2d893a581f3062af3",
     "plugin": "plugins/hobin-learning",
     "skill": "plugins/hobin-learning/skills/conceptualize/SKILL.md",
     "copies": {
@@ -111,7 +115,8 @@
       "../shared/scripts/output-contract.mjs": "plugins/hobin-learning/scripts/output-contract.mjs",
       "assets/output-contract.json": "plugins/hobin-learning/skills/conceptualize/assets/output-contract.json",
       "scenarios/{scenario}/base": "plugins/hobin-learning/evals/conceptualize-{scenario}/base",
-      "../shared/scripts/session-registry.mjs": "plugins/hobin-learning/scripts/session-registry.mjs"
+      "../shared/scripts/session-registry.mjs": "plugins/hobin-learning/scripts/session-registry.mjs",
+      "../shared/scripts/pause-session.mjs": "plugins/hobin-learning/scripts/pause-session.mjs"
     },
     "evals": "plugins/hobin-learning/evals/conceptualize-{scenario}/prompt.md",
     "triggers": "plugins/hobin-learning/evals/triggers/conceptualize-{trigger}/prompt.md",
@@ -124,7 +129,7 @@
     }
   },
   "patternize": {
-    "spec": "cb1af1a33a6783f56d8b43e6",
+    "spec": "7d43b7ef2cb9522bf3062af3",
     "plugin": "plugins/hobin-learning",
     "skill": "plugins/hobin-learning/skills/patternize/SKILL.md",
     "copies": {
@@ -132,7 +137,8 @@
       "../shared/scripts/output-contract.mjs": "plugins/hobin-learning/scripts/output-contract.mjs",
       "assets/output-contract.json": "plugins/hobin-learning/skills/patternize/assets/output-contract.json",
       "scenarios/{scenario}/base": "plugins/hobin-learning/evals/patternize-{scenario}/base",
-      "../shared/scripts/session-registry.mjs": "plugins/hobin-learning/scripts/session-registry.mjs"
+      "../shared/scripts/session-registry.mjs": "plugins/hobin-learning/scripts/session-registry.mjs",
+      "../shared/scripts/pause-session.mjs": "plugins/hobin-learning/scripts/pause-session.mjs"
     },
     "evals": "plugins/hobin-learning/evals/patternize-{scenario}/prompt.md",
     "triggers": "plugins/hobin-learning/evals/triggers/patternize-{trigger}/prompt.md",
@@ -146,7 +152,7 @@
     }
   },
   "exercise": {
-    "spec": "138031b10f6af8cd6d8b43e6",
+    "spec": "be05703336a3d95af3062af3",
     "plugin": "plugins/hobin-learning",
     "skill": "plugins/hobin-learning/skills/exercise/SKILL.md",
     "copies": {
@@ -154,7 +160,8 @@
       "../shared/scripts/output-contract.mjs": "plugins/hobin-learning/scripts/output-contract.mjs",
       "assets/output-contract.json": "plugins/hobin-learning/skills/exercise/assets/output-contract.json",
       "scenarios/{scenario}/base": "plugins/hobin-learning/evals/exercise-{scenario}/base",
-      "../shared/scripts/session-registry.mjs": "plugins/hobin-learning/scripts/session-registry.mjs"
+      "../shared/scripts/session-registry.mjs": "plugins/hobin-learning/scripts/session-registry.mjs",
+      "../shared/scripts/pause-session.mjs": "plugins/hobin-learning/scripts/pause-session.mjs"
     },
     "evals": "plugins/hobin-learning/evals/exercise-{scenario}/prompt.md",
     "guarantees": {
@@ -169,7 +176,7 @@
     }
   },
   "developing-features": {
-    "spec": "8121a1becda165176d8b43e6",
+    "spec": "30e473b8a08dc222f3062af3",
     "plugin": "plugins/hobin-feature",
     "skill": "plugins/hobin-feature/skills/developing-features/SKILL.md",
     "copies": {
@@ -181,7 +188,8 @@
       "scripts/records.mjs": "plugins/hobin-feature/skills/developing-features/scripts/records.mjs",
       "scripts/compile-control-model.mjs": "plugins/hobin-feature/skills/developing-features/scripts/compile-control-model.mjs",
       "scripts/check-control-model.mjs": "plugins/hobin-feature/skills/developing-features/scripts/check-control-model.mjs",
-      "../shared/scripts/session-registry.mjs": "plugins/hobin-feature/skills/developing-features/scripts/session-registry.mjs"
+      "../shared/scripts/session-registry.mjs": "plugins/hobin-feature/skills/developing-features/scripts/session-registry.mjs",
+      "../shared/scripts/pause-session.mjs": "plugins/hobin-feature/skills/developing-features/scripts/pause-session.mjs"
     },
     "evals": "plugins/hobin-feature/evals/{scenario}/prompt.md",
     "triggers": "plugins/hobin-feature/evals/triggers/developing-features-{trigger}/prompt.md",
@@ -195,7 +203,7 @@
     }
   },
   "evaluating-skills": {
-    "spec": "5e2c52fbc19d199a6d8b43e6",
+    "spec": "5e2c52fbc19d199af3062af3",
     "plugin": "plugins/hobin-skill-eval",
     "skill": "plugins/hobin-skill-eval/skills/evaluating-skills/SKILL.md",
     "copies": {

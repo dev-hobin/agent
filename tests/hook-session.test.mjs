@@ -133,6 +133,7 @@ for (const host of ["claude", "codex"]) test(`${host} lifecycle: begin, ensure n
 	const stateDir = join(data, "probe-sessions");
 	assert.deepEqual(readdirSync(stateDir).sort(), [`extra-${id}`, `start-${id}`, `stop-${id}`]);
 
+	at("Stop").complete();
 	at("SessionEnd", { cwd: workspace() }).end("extra");
 	assert.equal(existsSync(registry), false, "removed from the remembered start directory, not the event cwd");
 	assert.deepEqual(readdirSync(stateDir), []);

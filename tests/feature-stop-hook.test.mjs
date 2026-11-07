@@ -303,7 +303,7 @@ for (const host of HOSTS) test(`F13 ${host}: at most three blocks in a row; a fi
 	const s = session(host, cwd);
 	const path = join(cwd, "acceptance-scenarios.json");
 	s.scenarios("init", path);
-	assert.deepEqual([s.stop().status, s.stop().status, s.stop().status, s.stop().status], [2, 2, 2, 0]);
+	assert.deepEqual([s.stop().status, s.stop({ stop_hook_active: true }).status, s.stop({ stop_hook_active: true }).status, s.stop({ stop_hook_active: true }).status], [2, 2, 2, 0]);
 	cpSync(COMPLETE, path);
 	assert.equal(s.stop().status, 0);
 	cpSync(TEMPLATE, path);
@@ -374,8 +374,8 @@ for (const host of HOSTS) test(`F16 ${host}: no session id leaves Stop alone`, (
 });
 
 test("F18 hooks: per-host wiring, the same shipped hook script, and no MCP server or permission hook", () => {
-	const expected = ["PostToolUse", "SessionEnd", "SessionStart", "Stop", "UserPromptSubmit"];
 	for (const host of HOSTS) {
+		const expected = ["PostToolUse", "SessionEnd", "SessionStart", "Stop", host === "codex" ? "Interrupt" : "StopFailure", "UserPromptSubmit"].sort();
 		const root = pluginRoot(host);
 		const hooks = json(join(root, "hooks/hooks.json")).hooks;
 		assert.deepEqual(Object.keys(hooks).sort(), expected, host);
@@ -536,12 +536,12 @@ test("F26 claude: the Skill tool and the slash prompt start the obligation; othe
 	assert.equal(starts((s) => s.prompt("/developing-featuresx")), false);
 });
 
-test("F27 codex: a $developing-features prompt and a read of this plugin's SKILL.md start the obligation; other text does not", () => {
+test("F27 codex: an explicit $developing-features prompt starts the obligation; reading SKILL.md does not", () => {
 	const cwd = repository();
 	const skill = join(pluginRoot("codex"), "skills/developing-features/SKILL.md");
 	const starts = (drive) => { const s = session("codex", cwd); drive(s); return s.stop().status === 2; };
 	assert.equal(starts((s) => s.prompt("use $developing-features for the cancel button")), true);
-	assert.equal(starts((s) => s.shellPost(`sed -n '1,200p' "${skill}"`)), true);
+	assert.equal(starts((s) => s.shellPost(`sed -n '1,200p' "${skill}"`)), false);
 	assert.equal(starts((s) => s.prompt("use $developing-features-extra")), false);
 	assert.equal(starts((s) => s.prompt("developing-features is a skill")), false);
 	assert.equal(starts((s) => s.shellPost("cat skills/developing-features/SKILL.md")), false, "only this plugin's file, by its path");
@@ -613,7 +613,7 @@ for (const host of HOSTS) test(`F29 ${host}: a run killed midway leaves verifica
 	assert.equal(s.stop().status, 0);
 });
 
-for (const host of HOSTS) test(`F30 ${host}: SessionEnd deletes the registry and the session's state; Stop prunes week-old registries and state`, () => {
+for (const host of HOSTS) test(`F30 ${host}: SessionEnd preserves incomplete records; Stop prunes week-old registries and state`, () => {
 	const cwd = repository();
 	const s = session(host, cwd);
 	s.start();
@@ -622,8 +622,8 @@ for (const host of HOSTS) test(`F30 ${host}: SessionEnd deletes the registry and
 	const mine = () => readdirSync(stateDir).filter((name) => name.endsWith(s.id));
 	assert.deepEqual(mine().sort(), [`obligation-${s.id}`, `start-${s.id}`, `stop-${s.id}`]);
 	s.end();
-	assert.deepEqual(mine(), []);
-	assert.equal(existsSync(s.registry), false);
+	assert.deepEqual(mine().sort(), [`obligation-${s.id}`, `start-${s.id}`, `stop-${s.id}`]);
+	assert.equal(existsSync(s.registry), true);
 	assert.ok(existsSync(join(cwd, "acceptance-scenarios.json")), "the record stays");
 
 	const EIGHT_DAYS_AGO = Date.now() / 1000 - 8 * 24 * 3600;

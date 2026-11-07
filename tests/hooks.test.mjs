@@ -55,8 +55,8 @@ test("every Claude plugin hook runs a script the plugin ships, and no skill regi
 			count++;
 		}
 	}
-	// hobin-feature and the three result plugins: SessionStart, UserPromptSubmit, PostToolUse, Stop, SessionEnd.
-	assert.equal(count, 20);
+	// Each of four plugins also handles Claude's StopFailure.
+	assert.equal(count, 24);
 });
 
 test("every Codex plugin hook runs a script the plugin ships", () => {
@@ -74,8 +74,8 @@ test("every Codex plugin hook runs a script the plugin ships", () => {
 			count++;
 		}
 	}
-	// hobin-feature and the three result plugins: SessionStart, UserPromptSubmit, PostToolUse, Stop, SessionEnd.
-	assert.equal(count, 20);
+	// Each of four plugins also handles Codex's Interrupt.
+	assert.equal(count, 24);
 });
 
 for (const [host, wrote] of hosts) test(`${host} review report hook: a valid report passes, a wrong one goes back to the model`, () => {

@@ -55,6 +55,17 @@
           }
         ]
       }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 30,
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/output-contract-hook.mjs\" claude"
+          }
+        ]
+      }
     ]
   }
 }

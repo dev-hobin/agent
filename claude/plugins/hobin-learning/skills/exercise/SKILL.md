@@ -139,3 +139,7 @@ Each is an independent candidate, not a requirement.
 - `${CLAUDE_PLUGIN_ROOT}/knowledge/exercise/exercise-patterns.md` — when a substantial drill
   set or tutor script needs detailed prediction, worked, faded, contrast, repair, transfer,
   retrieval, rubric, or misconception-aware answer-key templates.
+
+## Pause and resume
+
+When the user asks you to pause, stop active work, preserve incomplete results and report the remaining checks. Before ending the turn, run `node "$CLAUDE_PLUGIN_ROOT/scripts/pause-session.mjs" claude` from the session's start directory. If that command fails, report that the pause was not recorded. On the user's next prompt, the hooks clear the pause and check the existing results again.

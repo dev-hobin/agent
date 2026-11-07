@@ -129,3 +129,7 @@ Each is an independent candidate, not a requirement.
 - `${CLAUDE_PLUGIN_ROOT}/knowledge/conceptualize/concept-boundaries.md` — when the candidate
   contains multiple verbs or practical questions, mixes concept and workflow, has uncertain
   transfer, or lacks a discriminating counterexample.
+
+## Pause and resume
+
+When the user asks you to pause, stop active work, preserve incomplete results and report the remaining checks. Before ending the turn, run `node "$CLAUDE_PLUGIN_ROOT/scripts/pause-session.mjs" claude` from the session's start directory. If that command fails, report that the pause was not recorded. On the user's next prompt, the hooks clear the pause and check the existing results again.
