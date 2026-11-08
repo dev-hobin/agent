@@ -1,6 +1,6 @@
 {
   "review": {
-    "spec": "f80e2d5b5408a840f3062af3",
+    "spec": "8a55bf661c0fad529d06bb92",
     "plugin": "plugins/hobin-review",
     "skill": "plugins/hobin-review/skills/reviewing-code/SKILL.md",
     "copies": {
@@ -21,7 +21,7 @@
     }
   },
   "applying-stances": {
-    "spec": "ba574c946b7ae424f3062af3",
+    "spec": "36a0440f39e600f19d06bb92",
     "plugin": "plugins/hobin-stances",
     "skill": "plugins/hobin-stances/skills/applying-stances/SKILL.md",
     "copies": {
@@ -44,7 +44,7 @@
     }
   },
   "enforcing-conventions": {
-    "spec": "3fdafe47004c7a01f3062af3",
+    "spec": "7f0398bdde3781da9d06bb92",
     "plugin": "plugins/hobin-stances",
     "skill": "plugins/hobin-stances/skills/enforcing-conventions/SKILL.md",
     "copies": {
@@ -61,7 +61,7 @@
     }
   },
   "technical-reading": {
-    "spec": "5e081b0e0d1af503f3062af3",
+    "spec": "fbb1eb0a9d21810e9d06bb92",
     "plugin": "plugins/hobin-learning",
     "skill": "plugins/hobin-learning/skills/technical-reading/SKILL.md",
     "copies": {
@@ -84,7 +84,7 @@
     }
   },
   "opensource-reading": {
-    "spec": "3f486bb32a37dcd2f3062af3",
+    "spec": "f1956aeaf1435ab69d06bb92",
     "plugin": "plugins/hobin-learning",
     "skill": "plugins/hobin-learning/skills/opensource-reading/SKILL.md",
     "copies": {
@@ -107,7 +107,7 @@
     }
   },
   "conceptualize": {
-    "spec": "415751e2d893a581f3062af3",
+    "spec": "eebc0aa11b5369989d06bb92",
     "plugin": "plugins/hobin-learning",
     "skill": "plugins/hobin-learning/skills/conceptualize/SKILL.md",
     "copies": {
@@ -129,7 +129,7 @@
     }
   },
   "patternize": {
-    "spec": "7d43b7ef2cb9522bf3062af3",
+    "spec": "5ef8c52bc4f527af9d06bb92",
     "plugin": "plugins/hobin-learning",
     "skill": "plugins/hobin-learning/skills/patternize/SKILL.md",
     "copies": {
@@ -152,7 +152,7 @@
     }
   },
   "exercise": {
-    "spec": "be05703336a3d95af3062af3",
+    "spec": "66473507ecccfba29d06bb92",
     "plugin": "plugins/hobin-learning",
     "skill": "plugins/hobin-learning/skills/exercise/SKILL.md",
     "copies": {
@@ -176,7 +176,7 @@
     }
   },
   "developing-features": {
-    "spec": "65fc8573baefe664f3062af3",
+    "spec": "b9f4f399022c37539d06bb92",
     "plugin": "plugins/hobin-feature",
     "skill": "plugins/hobin-feature/skills/developing-features/SKILL.md",
     "copies": {
@@ -203,7 +203,7 @@
     }
   },
   "evaluating-skills": {
-    "spec": "5e2c52fbc19d199af3062af3",
+    "spec": "5e2c52fbc19d199a9d06bb92",
     "plugin": "plugins/hobin-skill-eval",
     "skill": "plugins/hobin-skill-eval/skills/evaluating-skills/SKILL.md",
     "copies": {

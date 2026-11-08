@@ -1,0 +1,110 @@
+{
+  "feature": "session lifecycle ownership",
+  "request": "Investigate official Codex and Claude documentation and plugins, then fix shared session-control ownership and verify the composition before a single release.",
+  "scenarios": [
+    {
+      "id": "L1",
+      "given": "Four installed result plugins with unfinished records",
+      "when": "The user pauses and their Stop hooks run concurrently",
+      "then": "All our validators yield silently, retain records, and never request host-wide termination",
+      "check": "node --test --test-name-pattern \"composition\" tests/session-lifecycle.test.mjs",
+      "status": "pass",
+      "covers": []
+    },
+    {
+      "id": "L2",
+      "given": "A paused session receives a status question or another request to wait",
+      "when": "UserPromptSubmit fires on both hosts",
+      "then": "Pause and incomplete records remain until the explicit resume command succeeds",
+      "check": "node --test --test-name-pattern \"prompt\" tests/session-lifecycle.test.mjs",
+      "status": "pass",
+      "covers": [
+        "PROMPT@paused=1"
+      ]
+    },
+    {
+      "id": "L3",
+      "given": "A paused session has incomplete records",
+      "when": "The explicit resume command runs",
+      "then": "All its validators enforce unfinished records again without rewriting their results",
+      "check": "node --test --test-name-pattern \"resume\" tests/session-lifecycle.test.mjs",
+      "status": "pass",
+      "covers": []
+    },
+    {
+      "id": "L4",
+      "given": "A helper is run without a session or with malformed arguments",
+      "when": "Pause/resume is requested",
+      "then": "It rejects the request and preserves existing state",
+      "check": "node --test --test-name-pattern \"invalid\" tests/session-lifecycle.test.mjs",
+      "status": "pass",
+      "covers": []
+    },
+    {
+      "id": "L5",
+      "given": "One plugin or a subset is installed, each with separate plugin data",
+      "when": "Pause and Stop run, followed by a different session Stop",
+      "then": "Operation requires no other plugin; other sessions remain isolated",
+      "check": "node --test --test-name-pattern \"isolation\" tests/session-lifecycle.test.mjs",
+      "status": "pass",
+      "covers": []
+    },
+    {
+      "id": "L6",
+      "given": "The host interrupts or ends an unfinished session",
+      "when": "Lifecycle hooks run",
+      "then": "Its records remain resumable and active checks still obey the existing retry limit",
+      "check": "node --test --test-name-pattern \"lifecycle\" tests/session-lifecycle.test.mjs",
+      "status": "pass",
+      "covers": []
+    },
+    {
+      "id": "L7",
+      "given": "A plugin bundle contains hook scripts and skill instructions",
+      "when": "Native install and authoring checks run",
+      "then": "The full installed package matches the staged release; helper paths need no hook-only shell variables",
+      "check": "node --test --test-name-pattern \"packaging\" tests/session-lifecycle.test.mjs && pnpm check:install -- codex && pnpm check:install -- claude",
+      "status": "pass",
+      "covers": []
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "Does a result validator own global host termination?",
+      "owner": "team",
+      "decision": "It owns only its continuation request. Paused validators return success without a global stop instruction; host interruption and unrelated plugins remain host-owned.",
+      "reason": "Official Stop contracts aggregate independent hooks; continue:false overrides unrelated decisions. Preserve composability and unfinished data.",
+      "revert": "Restore the prior pause output and update the documented scope and composition tests."
+    },
+    {
+      "id": "D2",
+      "question": "Which message resumes a paused validation session?",
+      "owner": "user",
+      "decision": "An explicit user request to resume substantive work is acted on by the agent through the common helper with --resume. Prompt arrival alone preserves pause.",
+      "reason": "UserPromptSubmit does not encode resume intent; hooks must not guess language or transcripts.",
+      "revert": "Change the shared prompt policy and its scenarios."
+    },
+    {
+      "id": "D3",
+      "question": "How are installed artifacts changed?",
+      "owner": "team",
+      "decision": "Change canonical core and host source, verify a staged full package, then publish one version per changed plugin. Never patch installed cache or auto-approve trust.",
+      "reason": "Codex verifies bundled contents independently of version strings.",
+      "revert": "Change repository release policy explicitly; existing installed versions remain untouched."
+    }
+  ],
+  "verification": {
+    "existing_tests": "node --test tests/hook-session.test.mjs tests/interruption-hooks.test.mjs tests/feature-stop-hook.test.mjs tests/result-hooks-registry.test.mjs",
+    "rounds": [
+      {
+        "round": 1,
+        "result": "pass",
+        "reviewer": "independent subagent",
+        "findings": [],
+        "checks": "L1-L7, existing regressions (102), pnpm check (224), check:claude, native installs on both hosts; no model evaluations"
+      }
+    ],
+    "existing_tests_status": "pass"
+  }
+}

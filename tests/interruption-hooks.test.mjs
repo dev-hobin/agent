@@ -31,7 +31,7 @@ function fixture(host = "codex") {
 		const missing = join(start, `missing-${plugin}.json`);
 		writeFileSync(registry(plugin), `${JSON.stringify({ file: missing, at: new Date().toISOString() })}\n`);
 	};
-	const pause = () => spawnSync("node", [join(root("hobin-feature"), "skills/developing-features/scripts/pause-session.mjs"), host], { cwd: start, env, encoding: "utf8" });
+	const pause = (...args) => spawnSync("node", [join(root("hobin-feature"), "skills/developing-features/scripts/pause-session.mjs"), host, ...args], { cwd: start, env, encoding: "utf8" });
 	return { start, data, id, env, root, registry, run, startPlugin, pause };
 }
 
@@ -52,7 +52,7 @@ test("P2 every plugin allows an explicit pause without completing its records", 
 	for (const plugin of Object.keys(PLUGINS)) {
 		const result = f.run(plugin, "Stop");
 		assert.equal(result.status, 0, plugin);
-		assert.equal(JSON.parse(result.stdout).continue, false, plugin);
+		assert.equal(result.stdout, "", plugin);
 		assert.equal(existsSync(f.registry(plugin)), true, plugin);
 	}
 });
@@ -62,6 +62,7 @@ test("P3 a resumed prompt restores ordinary incomplete-record gates", () => {
 	for (const plugin of Object.keys(PLUGINS)) f.startPlugin(plugin);
 	assert.equal(f.pause().status, 0);
 	for (const plugin of Object.keys(PLUGINS)) assert.equal(f.run(plugin, "UserPromptSubmit", { prompt: "계속 진행" }).status, 0);
+	assert.equal(f.pause("--resume").status, 0);
 	for (const plugin of Object.keys(PLUGINS)) assert.equal(f.run(plugin, "Stop").status, 2, plugin);
 });
 
@@ -77,6 +78,7 @@ test("P4 SessionEnd preserves unfinished registries and resume keeps the origina
 	assert.equal(existsSync(join(moved, ".hobin-feature")), false);
 	assert.equal(f.run("hobin-feature", "Stop").status, 0);
 	assert.equal(f.run("hobin-feature", "UserPromptSubmit", { prompt: "continue" }).status, 0);
+	assert.equal(f.pause("--resume").status, 0);
 	assert.equal(f.run("hobin-feature", "Stop").status, 2);
 });
 
@@ -94,7 +96,7 @@ test("P6 Codex Interrupt records a pause without blocking or restarting", () => 
 	const interrupted = f.run("hobin-feature", "Interrupt", { turn_id: "turn-1" });
 	assert.equal(interrupted.status, 0);
 	assert.equal(interrupted.stdout, "");
-	assert.equal(JSON.parse(f.run("hobin-feature", "Stop").stdout).continue, false);
+	assert.equal(f.run("hobin-feature", "Stop").stdout, "");
 });
 
 test("P7 a new turn gets a fresh validation-feedback limit", () => {

@@ -58,7 +58,7 @@ pnpm check:install -- codex
 
 The probe creates a temporary HOME and configuration without credentials, installs every
 catalog plugin plus a peer plugin with a same-named skill from two work directories,
-checks the native inventories, and compares installed skill files with the source. It
+checks the native inventories, and compares the entire installed package, including hooks and helpers, with staged distributable Git files. Ignored local eval output is excluded. It
 sends no model request.
 
 ### Evidence recorded on 2026-10-30
@@ -70,3 +70,17 @@ sends no model request.
 
 These are installation observations, not evidence of model behavior; that comes from
 each implementation's eval suite.
+
+## Session-control release cohort (0.8.0)
+
+Update `hobin-feature`, `hobin-review`, `hobin-stances`, and `hobin-learning` together
+to 0.8.0 through the host's plugin manager. Confirm all four installed versions, then
+review and trust the updated hooks in Codex. `hobin-skill-eval` remains 0.3.0. Do not edit
+installed caches or copy trust hashes to bypass review.
+
+Earlier versions automatically clear the shared pause marker on prompt arrival. Mixing
+them with 0.8.0 does not provide the new explicit-resume policy. When the agent pauses,
+our validators yield silently and preserve records. Status questions keep them paused;
+explicit work resumption uses the packaged pause helper with `--resume`. Other plugins
+and host execution remain outside our validators' control. See the
+[official-source audit](research/2026-11-08-session-lifecycle.md).

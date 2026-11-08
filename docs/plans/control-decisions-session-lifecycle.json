@@ -1,0 +1,89 @@
+{
+  "feature": "session lifecycle ownership",
+  "semantics": {
+    "step": "one observation of the shared pause marker; concurrent identical lifecycle operations are idempotent",
+    "exit": "pause preserves registered records",
+    "stale": "session ids isolate markers",
+    "conflict": "one rule per event"
+  },
+  "facts": [
+    {
+      "code": "pause marker exists",
+      "evidence": "core/shared/scripts/session-registry.mjs:160",
+      "symbol": "pauseFile",
+      "answer": "variable",
+      "as": "paused"
+    },
+    {
+      "code": "pause helper or interruption",
+      "evidence": "core/shared/scripts/session-registry.mjs:161",
+      "symbol": "pause",
+      "answer": "event",
+      "as": "PAUSE"
+    },
+    {
+      "code": "resume command",
+      "evidence": "core/shared/scripts/session-registry.mjs:169",
+      "symbol": "resume",
+      "answer": "event",
+      "as": "RESUME"
+    },
+    {
+      "code": "UserPromptSubmit starts a turn without resuming validation",
+      "evidence": "core/shared/scripts/session-registry.mjs:135-138",
+      "symbol": "prompt",
+      "answer": "event",
+      "as": "PROMPT"
+    }
+  ],
+  "variables": {
+    "paused": "bool"
+  },
+  "inputs": {},
+  "initial": {
+    "paused": false
+  },
+  "events": {
+    "PAUSE": {
+      "source": "control",
+      "rules": [
+        {
+          "then": {
+            "paused": "true"
+          },
+          "evidence": "core/shared/scripts/session-registry.mjs:161-167"
+        }
+      ]
+    },
+    "RESUME": {
+      "source": "control",
+      "rules": [
+        {
+          "then": {
+            "paused": "false"
+          },
+          "evidence": "core/shared/scripts/session-registry.mjs:169-171"
+        }
+      ]
+    },
+    "PROMPT": {
+      "source": "lifecycle",
+      "rules": [
+        {
+          "ignore": "Prompt arrival does not express consent to resume validation",
+          "evidence": "core/shared/scripts/session-registry.mjs:135-138"
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "never-changes:PROMPT",
+      "note": "Marker mutation is the bounded scope; Stop validation and retained data are checked by the composition scenarios."
+    },
+    {
+      "id": "same-states:paused=0|paused=1",
+      "note": "Marker mutation is the bounded scope; Stop validation and retained data are checked by the composition scenarios."
+    }
+  ]
+}

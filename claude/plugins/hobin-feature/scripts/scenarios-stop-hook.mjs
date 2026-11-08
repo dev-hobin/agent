@@ -99,7 +99,7 @@ const noRecord = (obligation, start) =>
 
 async function stop(input, session) {
 	if (session.paused()) {
-		console.log(JSON.stringify({ continue: false, stopReason: "User requested a pause; incomplete records remain for resumption." }));
+		// Withhold only this validator's continuation request; the host owns global termination.
 		return 0;
 	}
 	if (input.stop_hook_active !== true) session.unblock();
@@ -151,7 +151,7 @@ function event(input, session) {
 		return 0;
 	}
 	session.start();
-	if (input.hook_event_name === "UserPromptSubmit") { session.resume(); session.ensure(); }
+	if (input.hook_event_name === "UserPromptSubmit") session.prompt();
 	const source = obligationSource(input);
 	if (source && !readObligation(session)) startObligation(session, source);
 	if (input.hook_event_name !== "PostToolUse") return 0;

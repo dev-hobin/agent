@@ -1,0 +1,33 @@
+{
+  "baselineOf": "control-decisions-session-lifecycle.json",
+  "initial": "paused=0",
+  "events": [
+    "PAUSE",
+    "PROMPT",
+    "RESUME"
+  ],
+  "cells": {
+    "paused=0": {
+      "PAUSE": {
+        "to": "paused=1"
+      },
+      "PROMPT": {
+        "ignore": "no change"
+      },
+      "RESUME": {
+        "ignore": "no change"
+      }
+    },
+    "paused=1": {
+      "PAUSE": {
+        "ignore": "no change"
+      },
+      "PROMPT": {
+        "to": "paused=0"
+      },
+      "RESUME": {
+        "to": "paused=0"
+      }
+    }
+  }
+}

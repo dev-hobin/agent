@@ -140,4 +140,4 @@ Each is an independent candidate, not a requirement.
 
 ## Pause and resume
 
-When the user asks you to pause, stop active work, preserve incomplete results and report the remaining checks. Before ending the turn, run `node "$PLUGIN_ROOT/skills/exercise/scripts/pause-session.mjs" codex` from the session's start directory. If that command fails, report that the pause was not recorded. On the user's next prompt, the hooks clear the pause and check the existing results again.
+When the user asks you to pause, stop active work, preserve incomplete results and report the remaining checks. Before ending the turn, run `node <this skill's directory>/scripts/pause-session.mjs codex` from the session's start directory. Our Stop validators then yield silently; this does not stop unrelated plugins or host work. Questions and requests to keep waiting do not resume validation. When the user explicitly asks to resume substantive work, run the same command with `--resume` before continuing. If either command fails, report that the state was not changed. Use the packaged helper; do not recreate its state files or edit installed plugin code to get past validation.

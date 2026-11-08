@@ -91,7 +91,7 @@ const PATCHED = /^\*\*\* (?:Add File|Update File|Move to): (.+)$/gm;
 // - The files an edit tool wrote come from its structured input only: Claude Write, Edit and
 //   MultiEdit tool_input.file_path; Codex apply_patch `*** Add File:`, `*** Update File:` and
 //   `*** Move to:` (editedFiles), resolved against the event's cwd.
-// - Lifecycle: SessionStart begin(); UserPromptSubmit resumes and ensures the registry; a successful
+// - Lifecycle: SessionStart begin(); UserPromptSubmit opens a turn but never resumes validation; a successful
 //   Stop marks completion. SessionEnd removes completed sessions and preserves incomplete ones.
 //   Stop prunes week-old state and registries.
 // - The session's state is files <kind>-<session id> in the host's plugin data directory
@@ -132,6 +132,11 @@ export function hookSession(input, { name, host, env = process.env }) {
 			return ensureRegistry(at(start));
 		},
 		ensure: () => ensureRegistry(at(session.start())),
+		// A prompt is not consent to resume: status questions and host continuations are prompts too.
+		prompt() {
+			rmSync(fileOf("complete"), { force: true });
+			return session.ensure();
+		},
 		registered: () => (id ? registered(registryPath(at(session.start()))) : []),
 		registerFiles(files) {
 			if (!id || !files.length) return;

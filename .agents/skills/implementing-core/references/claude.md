@@ -66,8 +66,8 @@ a script (an output contract or a `script_passes` check) gets one, and the guara
   Codex plugin's.
 - `Stop` for "finish only when the check passes": check exactly the registry's files (a
   missing one is reported); exit 2 sends Claude back to work. A user-requested pause is an
-  explicit session marker, read by every Stop hook without consuming it; return
-  `continue: false` to honor it. `StopFailure` records an API-error interruption without
+  explicit session marker, read by every Stop hook without consuming it; exit successfully without output to withhold only our continuation request. Do not emit
+  `continue: false`: global host termination is outside a result validator's responsibility. `StopFailure` records an API-error interruption without
   trying to block. Use `stop_hook_active` to count at most three consecutive blocks within
   one turn and surface incomplete status at the cap. SessionEnd removes completed sessions
   only; unfinished registries remain for resume and the week-old prune handles stale ones.
@@ -173,3 +173,18 @@ claude plugin validate .claude-plugin/marketplace.json --strict
 claude plugin eval claude/plugins/<plugin> --tag regression --ablation none --scaffold \
   --allow-tools Bash Write --model sonnet --runs 3 -j 3 --trust-plugin --no-publish
 ```
+
+## Session-control audit (2026-11-08)
+
+See [the pinned official-source comparison](../../../../docs/research/2026-11-08-session-lifecycle.md).
+UserPromptSubmit starts a turn, not a resume authorization. Keep the pause until the agent
+handles an explicit resume request with `pause-session.mjs <host> --resume`. Paused result
+validators return exit 0 without output. They do not stop unrelated plugins or host work.
+The helper keeps its old pause invocation for compatibility. Instructions must use host
+substitution in Claude skill content and a skill-relative path in Codex, not assume that
+hook-only environment variables are present in model shell tools.
+
+Validate standalone plugins and concurrent combinations, with separate per-plugin data
+directories. Native installation must compare the complete staged package, including hooks
+and helper scripts, and exclude ignored local eval output from the stage. Change canonical
+source and release changed packages together; do not patch installed caches or trust hashes.

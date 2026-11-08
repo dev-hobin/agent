@@ -61,12 +61,11 @@ export async function runHook(name, check) {
 		// Results are checked from the start directory (a review cites files from the project root).
 		process.chdir(session.start());
 		if (event === "UserPromptSubmit") {
-			session.resume();
-			session.ensure();
+			session.prompt();
 			process.exit(0);
 		}
 		if (event === "Stop" && session.paused()) {
-			console.log(JSON.stringify({ continue: false, stopReason: "User requested a pause; incomplete results remain for resumption." }));
+			// A result validator does not terminate unrelated host/plugin work.
 			process.exit(0);
 		}
 		if (event === "Stop" && input.stop_hook_active !== true) session.unblock();

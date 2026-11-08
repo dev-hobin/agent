@@ -1,0 +1,43 @@
+# Session validation ownership: official-source audit (2026-11-08)
+
+Scope: one path, from independently installed plugin Stop handlers through host aggregation to user-visible stopping and subsequent resume. Also inspect the installed artifact boundary that causes hook reapproval. This is not a survey of every plugin or a claim that examples define a standard.
+
+## Official evidence
+
+| Source, pinned when available | Direct evidence | Consequence for this repository |
+| --- | --- | --- |
+| [Codex hooks](https://learn.chatgpt.com/docs/hooks), fetched 2026-11-08; installed CLI 0.167.0 | Stop exit 2 requests continuation; any `continue: false` overrides other matching Stop continuations. Bundled code changes require renewed trust. | A result validator must distinguish withdrawing its own continuation from stopping unrelated work. Version numbers do not bypass content trust. |
+| [Claude hooks](https://code.claude.com/docs/en/hooks), fetched 2026-11-08; installed 2.1.316 | Matching hooks run concurrently. `continue: false` stops processing entirely; normal exit 0 permits stopping without demanding it. | Moving identical logic into a copied module cannot turn multiple handlers into one. Never rely on handler order or consume a shared pause marker in Stop. |
+| [Claude manifest/environment reference](https://code.claude.com/docs/en/plugins-reference#environment-variables) | Plugin-root variables are substituted in skill content but are not exported to the model's Bash tool. Plugin data survives updates; plugin root changes. | The previous pause instructions used hook-only shell variables. Use `${CLAUDE_PLUGIN_ROOT}` substitution in Claude text, and a skill-relative path in Codex. Runtime state stays outside installed code. |
+| [OpenAI packaging](https://developers.openai.com/plugins/build/plugins) | A plugin groups the resources belonging to that installable package; compatibility manifests remain supported. | Self-contained copies of common source are appropriate. No new mandatory coordinator service or plugin is needed for this bounded correction. |
+| [OpenAI Codex Stop implementation and tests at c9b4267](https://github.com/openai/codex/blob/c9b4267c370a755da12ec1c8648c2451163212b7/codex-rs/hooks/src/events/stop.rs) | `parse_completed` labels `continue:false` as Stopped; `aggregate_results` suppresses continuation when any handler stops. Tests cover precedence and invalid output. | Explains the four observed `Hook stopped` entries. This current-main source corroborates the release docs; it is not itself a tested installed binary revision. |
+| [Codex trust at c9b4267](https://github.com/openai/codex/blob/c9b4267c370a755da12ec1c8648c2451163212b7/codex-rs/hooks/src/engine/plugin_trust.rs), [fingerprint](https://github.com/openai/codex/blob/c9b4267c370a755da12ec1c8648c2451163212b7/codex-rs/hooks/src/engine/plugin_fingerprint.rs) | The command runner checks declaration/content trust; the fingerprint traverses bundle file names and bytes. | A same-version installed-code patch can invalidate trust even when hooks.json is untouched. Ignored runtime/eval outputs must not contaminate release bundles. |
+| [OpenAI plugin catalog d420d13: Figma hook](https://github.com/openai/plugins/blob/d420d13051bffe4543ed39e30fa46b87148e47dd/plugins/figma/hooks.json) | This catalog example scopes its hook to Write/Edit after tool use. It supplies no shared Stop coordinator. | An example of bounded responsibility, not evidence for a general pause mechanism. An official catalog can include partner-authored plugins. |
+| [Anthropic official plugins 0412be7: Ralph Stop](https://github.com/anthropics/claude-plugins-official/blob/0412be76f50ab4f4f8abff3753efa9269fbbca5b/plugins/ralph-loop/hooks/stop-hook.sh), [cancel command](https://github.com/anthropics/claude-plugins-official/blob/0412be76f50ab4f4f8abff3753efa9269fbbca5b/plugins/ralph-loop/commands/cancel-ralph.md) | Absent/foreign loop state yields exit 0; only its active loop requests continuation. Cancellation removes its owned activation state. | The transferable boundary is ownership of one continuation policy. We do not adopt Ralph's transcript parsing, unbounded option, or deletion policy for unfinished results. |
+| [Anthropic Hookify Stop](https://github.com/anthropics/claude-plugins-official/blob/0412be76f50ab4f4f8abff3753efa9269fbbca5b/plugins/hookify/hooks/stop.py), [rule engine](https://github.com/anthropics/claude-plugins-official/blob/0412be76f50ab4f4f8abff3753efa9269fbbca5b/plugins/hookify/core/rule_engine.py) | The plugin dispatches its own configured rules and returns a structured blocking result when they match. | A useful example of scoped policy dispatch, not a host-wide session owner shared by unrelated plugins. |
+
+## Diagnosis and recovered contract
+
+Direct local evidence: all four hook packages returned global `continue:false` while paused, including ones with no relevant result. Both prompt handlers called `resume()` unconditionally. The pause helper found shared project state, but skill text assumed plugin-root environment variables in model shell calls. Existing interruption tests checked handlers separately and expected four global-stop results. The native install probe compared skills, leaving hook script bytes outside its equality assertion.
+
+Inference: the recurring repair pattern comes from a responsibility mismatch plus a verification gap, not from common source being copied. The current design represented user intent with an event that expresses only prompt arrival, and tested individual outputs without testing their composition. Separately, direct cache patches changed immutable artifact bytes without a repository release. These are distinct causes; raising a version alone fixes neither.
+
+The corrected contract:
+
+- The host owns execution and aggregation. Our plugins own only validation of their registered results.
+- The common session module owns marker location, prompt policy and pause/resume operations. Prompt arrival opens a new turn and invalidates an old completion flag, but does not authorize resume.
+- The agent interprets an explicit user request and uses the packaged helper. `pause-session.mjs <host>` remains supported; `--resume` explicitly restores validation. No prompt-text regex, transcript inference, recreated internal file or installed-code patch is needed.
+- While paused, our Stop validators exit successfully without output. The agent reports remaining checks in its response. This deliberately does not override an unrelated plugin that requests continuation; the host's interrupt control remains available.
+- Unfinished records and registries survive pause and SessionEnd. Completed-session cleanup and bounded validation feedback remain intact.
+
+## Verification and release boundary
+
+`tests/session-lifecycle.test.mjs` exercises both host inputs, four concurrent real Node hook processes with separate plugin data, standalone installs, questions/wait requests, host-style continuations, explicit resume, invalid helper input, session isolation, preservation and packaged-code hashes. It executes the documented helper after the documented host substitutions with hook-only shell variables absent.
+
+`scripts/check-plugin-installation.mjs` stages tracked and nonignored files, then compares the entire native installed package including hooks and helpers. Ignored local eval runs are excluded. Native probes invoke metadata/install operations only, not model turns. `pnpm check`, Claude validation and both isolated installation probes remain required.
+
+All four changed plugins form one release cohort. Old plugin versions still auto-resume and can clear the shared marker: upgrade all four before relying on the new policy. Source copying alone cannot make mixed old/new runtime policies atomic. No cross-version, cross-host, or new-session portability guarantee is claimed. The existing timestamp marker is preserved; no data migration or record deletion is required.
+
+Limits: process-level composition and native installation are not a live-model behavior evaluation. We have not measured whether a model reliably interprets all natural-language pause/resume requests, nor executed a paid host evaluation. Changing skill routing is outside this slice. Independent review must rerun the scenario commands before the release versions are set once.
+
+The next separate slice, if needed, is mixed-version lifecycle negotiation; it should not be hidden inside a cosmetic message-deduplication patch. Host recipes and the standards register link this audit so a future repair starts from the contract, not just the observed message.

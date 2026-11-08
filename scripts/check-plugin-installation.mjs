@@ -4,7 +4,7 @@ import { execFile, spawn } from "node:child_process";
 import { once } from "node:events";
 import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { basename, isAbsolute, join, relative, sep } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
 import { promisify } from "node:util";
 
 import { checkCodexPlugin, readJson, repositoryRoot } from "./check-agent-plugins.mjs";
@@ -127,10 +127,17 @@ try {
 	const catalogRelative = host === "claude" ? ".claude-plugin/marketplace.json" : ".agents/plugins/marketplace.json";
 	const catalog = await readJson(join(repositoryRoot, catalogRelative));
 	const expected = [];
-	// Host implementations of core specs are plugin directories; copy them as-is.
+	// Stage distributable Git files, including this change's nonignored new files.
+	// Ignored local eval runs are not part of a marketplace release.
 	for (const entry of catalog.plugins) {
-		const sourceDir = join(repositoryRoot, entry.source);
-		await cp(sourceDir, join(marketplace, entry.source), { recursive: true });
+		const sourceDir = join(marketplace, entry.source);
+		const inventory = await exec("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", entry.source], { cwd: repositoryRoot, env });
+		for (const file of new Set(inventory.stdout.split("\0").filter(Boolean))) {
+			const target = join(marketplace, file);
+			assertInside(target, sourceDir);
+			await mkdir(dirname(target), { recursive: true });
+			await cp(join(repositoryRoot, file), target);
+		}
 		const manifest = await readJson(join(sourceDir, host === "claude" ? ".claude-plugin/plugin.json" : ".codex-plugin/plugin.json"));
 		assert.equal(manifest.name, entry.name);
 		expected.push({ name: manifest.name, version: manifest.version, sourceDir,
@@ -207,7 +214,7 @@ try {
 		const installed = await realpath(installedPaths.get(plugin.name));
 		assertInside(installed, home);
 		const source = plugin.name === peerManifest.name ? peer : plugin.sourceDir;
-		await assertSameTree(join(source, "skills"), join(installed, "skills"));
+		await assertSameTree(source, installed);
 		if (plugin.sourceDir && host === "codex") assert.equal((await checkCodexPlugin(installed)).plugin.name, plugin.name);
 	}
 	console.log(JSON.stringify({ host, version, isolated: true,

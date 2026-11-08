@@ -69,7 +69,7 @@ and must act only on the skill's own results. Every guarantee the spec backs wit
   file times or transcripts. The scripts are the Claude plugin's, unchanged.
 - `Stop` for "finish only when the check passes": check exactly the registry's files, exit 2
   while one fails or is missing. A user-requested pause is an explicit session marker, read by
-  every Stop hook without consuming it; return `continue: false` to honor it. `Interrupt`
+  every Stop hook without consuming it; exit successfully without output. Do not emit `continue: false`, which overrides unrelated hooks. `Interrupt`
   records an active-turn interruption and cannot prevent it. Use `stop_hook_active` to count
   at most three consecutive blocks within one turn and surface incomplete status at the cap.
   A checker that throws exits 1, never 2. SessionEnd removes completed sessions only;
@@ -131,3 +131,18 @@ HOBIN_AGENT_ROOT="$PWD" sh codex/evals/prepare.sh <plugin> <scenario> && \
 
 `plugin-eval` comes from `openai/plugins` (plugins/plugin-eval); running it executes that
 downloaded code and calls models, so it needs the user's approval.
+
+## Session-control audit (2026-11-08)
+
+See [the pinned official-source comparison](../../../../docs/research/2026-11-08-session-lifecycle.md).
+UserPromptSubmit starts a turn, not a resume authorization. Keep the pause until the agent
+handles an explicit resume request with `pause-session.mjs <host> --resume`. Paused result
+validators return exit 0 without output. They do not stop unrelated plugins or host work.
+The helper keeps its old pause invocation for compatibility. Instructions must use host
+substitution in Claude skill content and a skill-relative path in Codex, not assume that
+hook-only environment variables are present in model shell tools.
+
+Validate standalone plugins and concurrent combinations, with separate per-plugin data
+directories. Native installation must compare the complete staged package, including hooks
+and helper scripts, and exclude ignored local eval output from the stage. Change canonical
+source and release changed packages together; do not patch installed caches or trust hashes.

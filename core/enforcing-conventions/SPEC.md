@@ -2,7 +2,7 @@
 id: enforcing-conventions
 plugin: hobin-stances
 skill: enforcing-conventions
-version: 0.3.0
+version: 0.8.0
 ---
 
 # enforcing-conventions — 관례를 자동 검사로 올리기

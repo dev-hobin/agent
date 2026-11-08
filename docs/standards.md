@@ -186,7 +186,7 @@ The session pause marker (`.agent-session-control/sessions/<session-id>.pause`) 
 repository convention, not an Agent Skills or Agent Plugins format. It holds only a
 timestamp; the host supplies the session ID. All installed result hooks read it without
 removing it during `Stop`, because Claude Code can run matching hooks concurrently. The
-next prompt clears it. Unfinished registries survive `SessionEnd` for a same-session
+pause is cleared only by the explicit helper command with `--resume`; prompt arrival alone preserves it. Paused validators yield without global host termination. Unfinished registries survive `SessionEnd` for a same-session
 resume; completed ones are removed. This protocol was reviewed against the
 [Claude Code hooks reference](https://code.claude.com/docs/en/hooks) and
 [Codex hooks reference](https://learn.chatgpt.com/docs/hooks) on 2026-11-08, exercised
@@ -234,3 +234,9 @@ and rerun the checks. For Agent Plugins, review the normative/schema/license
 diffs, vendor exact upstream bytes, update `source.json` and this register, and
 rerun the standard, packed-artifact and relevant host checks. Preserve the
 classification of every added rule throughout the update.
+
+The session-control policy was re-audited against pinned official implementations on
+2026-11-08; see [evidence, decisions and limits](research/2026-11-08-session-lifecycle.md).
+Copying shared source into self-contained packages is intentional. It is not a singleton
+runtime, and the host owns hook aggregation. Installation checks stage distributable Git
+files and compare the full installed bundle, not only its skill directory.
