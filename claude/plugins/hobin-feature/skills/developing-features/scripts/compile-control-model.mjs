@@ -356,10 +356,15 @@ export function changedCells(model, baseline) {
 }
 
 function coverageProblems(model, recordPath, root) {
+	if (typeof model.feature !== "string" || !model.feature.trim())
+		return ["Control record needs a non-empty feature matching its acceptance-scenarios record before coverage can be checked."];
 	const baselinePath = baselinePathOf(recordPath);
 	const baseline = existsSync(baselinePath) ? JSON.parse(readFileSync(baselinePath, "utf8")) : null;
 	const scenarios = findFiles(SCENARIO_RECORD, root).flatMap((path) => {
-		try { return JSON.parse(readFileSync(path, "utf8")).scenarios ?? []; } catch { return []; }
+		try {
+			const record = JSON.parse(readFileSync(path, "utf8"));
+			return record.feature === model.feature ? record.scenarios ?? [] : [];
+		} catch { return []; }
 	});
 	const covered = new Set(scenarios.filter((s) => s.status === "pass").flatMap((s) => s.covers ?? []));
 	const cells = new Set(Object.entries(model.cells).flatMap(([state, row]) => Object.keys(row).map((event) => `${event}@${state}`)));

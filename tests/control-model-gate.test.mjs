@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { promisify } from "node:util";
@@ -116,6 +116,42 @@ test("a covering scenario counts only when its last run passed", (t) => {
 	scenarios.scenarios.find((s) => s.id === "S1").status = "fail";
 	writeScenarios(dir, scenarios);
 	assert.ok(gate(dir).some((p) => p.startsWith("cell CANCEL@busy=0,jobKnown=0,recovering=0,review=none changed")));
+});
+
+test("foreign feature passes and cell names cannot supply or invalidate own coverage", (t) => {
+	const dir = workspace(t);
+	const foreign = scenariosIn(dir);
+	foreign.feature = "another feature";
+	foreign.scenarios[0].covers.push("FOREIGN@state=other");
+	writeFileSync(join(dir, "acceptance-scenarios-foreign.json"), JSON.stringify(foreign));
+	assert.deepEqual(gate(dir), []);
+	const own = scenariosIn(dir);
+	own.scenarios[0].status = "pending";
+	writeScenarios(dir, own);
+	assert.ok(gate(dir).some((p) => p.startsWith("cell CANCEL@busy=0,jobKnown=0,recovering=0,review=none changed")));
+});
+
+test("same-feature coverage can span active directories but ignored copies cannot supply it", async (t) => {
+	const dir = workspace(t);
+	await exec("git", ["init", "-q"], { cwd: dir });
+	writeFileSync(join(dir, ".gitignore"), "archive/\n");
+	mkdirSync(join(dir, "archive"));
+	mkdirSync(join(dir, ".plans"));
+	const passed = scenariosIn(dir);
+	writeFileSync(join(dir, "archive/acceptance-scenarios.json"), JSON.stringify(passed));
+	const own = structuredClone(passed);
+	own.scenarios[0].status = "pending";
+	writeScenarios(dir, own);
+	assert.ok(gate(dir).some((p) => p.startsWith("cell CANCEL@busy=0,jobKnown=0,recovering=0,review=none changed")));
+	writeFileSync(join(dir, ".plans/acceptance-scenarios.json"), JSON.stringify(passed));
+	assert.deepEqual(gate(dir), []);
+});
+
+test("coverage rejects a missing or blank feature identity", (t) => {
+	const dir = workspace(t);
+	for (const feature of [undefined, "", "  "]) {
+		assert.ok(gate(dir, { ...recordIn(dir), feature }).some((p) => p.startsWith("Control record needs a non-empty feature")));
+	}
 });
 
 test("without a baseline every cell is new, and covers must name real cells", (t) => {

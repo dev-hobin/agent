@@ -2,7 +2,7 @@
 id: developing-features
 plugin: hobin-feature
 skill: developing-features
-version: 0.6.1
+version: 0.6.2
 ---
 
 # developing-features — 기능 개발
@@ -215,7 +215,9 @@ Not verified:     <관찰하지 못한 것>
 - `scripts/scenarios.mjs` — 시나리오 기록을 만들고(`init`), 이 작업에 등록하고(`register`), 실행해 적고(`run`),
   완결을 검사하고(`check`, 읽기만), 거절 기록을 남긴다(`decline --reason`). `check` 말고는 기록을 작업 등록부에
   덧붙이고, 등록부가 없으면 멈춘다(`--no-gate`는 등록하지 않는다).
-- `scripts/records.mjs` — 기록 찾기.
+- `scripts/records.mjs` — 기록 찾기. Git 작업 트리에서는 추적 파일과 무시되지 않은 미추적 파일만 자동 검색한다.
+  명시적으로 지정하거나 등록한 경로는 무시 여부와 관계없이 검사하고, Git 밖에서는 디렉터리를 검색한다.
+  제어 모델의 변경 칸은 `feature`가 같은 시나리오 기록만으로 검증하며, 빈 feature 이름은 거부한다.
 - `../shared/scripts/session-registry.mjs` — 작업 등록부(만들기, 찾기, 덧붙이기, 읽기, 지우기)와 hook 쪽 작업 수명
   (시작 디렉터리, 편집 도구가 쓴 경로, 작업 상태와 정리). 다른 역량과 함께 쓰므로
   이 역량의 내용을 담지 않는다. 스크립트와 hook은 이것만 부른다.
